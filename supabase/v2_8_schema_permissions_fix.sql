@@ -107,6 +107,7 @@ drop policy if exists "admin le leads" on public.leads;
 drop policy if exists "Permitir insert publico em leads" on public.leads;
 drop policy if exists "Permitir leitura de leads autenticado" on public.leads;
 drop policy if exists "Permitir atualizar leads autenticado" on public.leads;
+drop policy if exists "Visitante envia lead" on public.leads;
 drop policy if exists "Admin gerencia leads" on public.leads;
 create policy "Visitante envia lead"
 on public.leads
@@ -123,6 +124,7 @@ with check (exists (select 1 from public.admin_users where user_id = (select aut
 alter table public.avaliacoes enable row level security;
 drop policy if exists "Cliente envia avaliacao publica" on public.avaliacoes;
 drop policy if exists "Publico le apenas avaliacoes aprovadas" on public.avaliacoes;
+drop policy if exists "Publico le avaliacoes aprovadas" on public.avaliacoes;
 drop policy if exists "Admin gerencia avaliacoes" on public.avaliacoes;
 create policy "Cliente envia avaliacao publica"
 on public.avaliacoes
@@ -231,6 +233,8 @@ $$;
 alter table public.reviews enable row level security;
 drop policy if exists "publico le reviews publicados" on public.reviews;
 drop policy if exists "admin gerencia reviews" on public.reviews;
+drop policy if exists "Publico le reviews publicados" on public.reviews;
+drop policy if exists "Admin gerencia reviews" on public.reviews;
 create policy "Publico le reviews publicados"
 on public.reviews
 for select
@@ -246,6 +250,8 @@ with check (exists (select 1 from public.admin_users where user_id = (select aut
 alter table public.posts enable row level security;
 drop policy if exists "publico le posts publicados" on public.posts;
 drop policy if exists "admin gerencia posts" on public.posts;
+drop policy if exists "Publico le posts publicados" on public.posts;
+drop policy if exists "Admin gerencia posts" on public.posts;
 create policy "Publico le posts publicados"
 on public.posts
 for select
@@ -261,6 +267,8 @@ with check (exists (select 1 from public.admin_users where user_id = (select aut
 alter table public.site_config enable row level security;
 drop policy if exists "publico le config" on public.site_config;
 drop policy if exists "admin atualiza config" on public.site_config;
+drop policy if exists "Publico le config" on public.site_config;
+drop policy if exists "Admin gerencia config" on public.site_config;
 create policy "Publico le config"
 on public.site_config
 for select
@@ -276,6 +284,9 @@ with check (exists (select 1 from public.admin_users where user_id = (select aut
 drop policy if exists "Upload publico avaliacoes" on storage.objects;
 drop policy if exists "Leitura publica avaliacoes storage" on storage.objects;
 drop policy if exists "Admin gerencia arquivos avaliacoes" on storage.objects;
+drop policy if exists "Visitante envia midia de avaliacao" on storage.objects;
+drop policy if exists "Publico le midia de avaliacao" on storage.objects;
+drop policy if exists "Admin gerencia midia de avaliacao" on storage.objects;
 create policy "Visitante envia midia de avaliacao"
 on storage.objects
 for insert
@@ -296,6 +307,8 @@ with check (bucket_id = 'avaliacoes' and exists (select 1 from public.admin_user
 drop policy if exists "Leitura publica site media" on storage.objects;
 drop policy if exists "Admin upload site media" on storage.objects;
 drop policy if exists "Admin gerencia site media" on storage.objects;
+drop policy if exists "Publico le midia do site" on storage.objects;
+drop policy if exists "Admin gerencia midia do site" on storage.objects;
 create policy "Publico le midia do site"
 on storage.objects
 for select
