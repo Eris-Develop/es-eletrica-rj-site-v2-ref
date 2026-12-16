@@ -69,18 +69,34 @@ create table if not exists public.site_config (
 
 insert into public.site_config (id) values (1) on conflict (id) do nothing;
 
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
 alter table public.leads enable row level security;
 alter table public.reviews enable row level security;
 alter table public.posts enable row level security;
 alter table public.stories enable row level security;
 alter table public.site_config enable row level security;
+alter table public.admin_users enable row level security;
+
+drop policy if exists "Admin le proprio cadastro" on public.admin_users;
+create policy "Admin le proprio cadastro"
+on public.admin_users
+for select
+to authenticated
+using (user_id = (select auth.uid()));
 
 -- Leads: qualquer visitante pode inserir; somente usuário logado no admin pode ler.
 drop policy if exists "visitante insere lead" on public.leads;
 create policy "visitante insere lead" on public.leads for insert to anon, authenticated with check (true);
 
 drop policy if exists "admin le leads" on public.leads;
-create policy "admin le leads" on public.leads for select to authenticated using (true);
+create policy "admin le leads" on public.leads
+for select
+to authenticated
+using (exists (select 1 from public.admin_users where user_id = (select auth.uid())));
 
 -- Conteúdos públicos publicados
 drop policy if exists "publico le reviews publicados" on public.reviews;
@@ -97,13 +113,29 @@ create policy "publico le config" on public.site_config for select to anon, auth
 
 -- Admin autenticado gerencia conteúdos
 drop policy if exists "admin gerencia reviews" on public.reviews;
-create policy "admin gerencia reviews" on public.reviews for all to authenticated using (true) with check (true);
+create policy "admin gerencia reviews" on public.reviews
+for all
+to authenticated
+using (exists (select 1 from public.admin_users where user_id = (select auth.uid())))
+with check (exists (select 1 from public.admin_users where user_id = (select auth.uid())));
 
 drop policy if exists "admin gerencia posts" on public.posts;
-create policy "admin gerencia posts" on public.posts for all to authenticated using (true) with check (true);
+create policy "admin gerencia posts" on public.posts
+for all
+to authenticated
+using (exists (select 1 from public.admin_users where user_id = (select auth.uid())))
+with check (exists (select 1 from public.admin_users where user_id = (select auth.uid())));
 
 drop policy if exists "admin gerencia stories" on public.stories;
-create policy "admin gerencia stories" on public.stories for all to authenticated using (true) with check (true);
+create policy "admin gerencia stories" on public.stories
+for all
+to authenticated
+using (exists (select 1 from public.admin_users where user_id = (select auth.uid())))
+with check (exists (select 1 from public.admin_users where user_id = (select auth.uid())));
 
 drop policy if exists "admin atualiza config" on public.site_config;
-create policy "admin atualiza config" on public.site_config for update to authenticated using (true) with check (true);
+create policy "admin atualiza config" on public.site_config
+for update
+to authenticated
+using (exists (select 1 from public.admin_users where user_id = (select auth.uid())))
+with check (exists (select 1 from public.admin_users where user_id = (select auth.uid())));

@@ -42,13 +42,26 @@ Depois envie a pasta `out/` no Netlify Drop.
 
 ## Supabase
 
-Rode o arquivo `supabase/schema.sql` no SQL Editor do Supabase.
+No SQL Editor do Supabase, rode os scripts nesta ordem:
 
-Depois crie um usuário admin em:
+1. `supabase/schema.sql`
+2. `supabase/v2_4_leads_avaliacoes_storage.sql`
+3. `supabase/v2_5_conexao_admin_site.sql`
+4. `supabase/v2_6_admin_premium.sql`
+5. `supabase/v2_7_home_banners_analytics_apis.sql`
+6. `supabase/v2_8_schema_permissions_fix.sql`
 
-Authentication > Users > Add user
+Depois, crie o usuário em **Authentication > Users > Add user**. Copie o UUID desse usuário e cadastre-o como administrador executando no SQL Editor:
 
-Use esse e-mail e senha para entrar em `/admin`.
+```sql
+insert into public.admin_users (user_id)
+values ('UUID-DO-USUARIO')
+on conflict (user_id) do nothing;
+```
+
+Somente usuários cadastrados em `admin_users` podem gerenciar dados pelo painel `/admin`. O UUID deve corresponder ao usuário criado no Supabase Auth.
+
+O deploy por `out/` é estático e não publica rotas `app/api`. A rota `/api/integrations` é apenas um placeholder; hospede integrações reais como funções Netlify ou em um servidor com suporte a API routes.
 
 ## Segurança
 

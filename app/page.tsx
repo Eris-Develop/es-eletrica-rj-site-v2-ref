@@ -42,25 +42,15 @@ export default function Home() {
   useEffect(() => {
     async function carregarConfiguracoes() {
       if (!supabaseReady || !supabase) return;
-      const { data } = await supabase.from('site_settings').select('*').eq('id', 1).single();
+      const { data, error } = await supabase.from('site_settings').select('*').eq('id', 1).single();
+      if (error) {
+        console.error('Erro ao carregar configuracoes do site:', error);
+        return;
+      }
       if (data) setSettings({ ...defaultSettings, ...data });
     }
 
-    async function registrarVisita() {
-      if (!supabaseReady || !supabase) return;
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const origem = params.get('utm_source') || params.get('ref') || document.referrer || 'direto';
-        await supabase.from('site_visits').insert({
-          page: window.location.pathname || '/',
-          origem,
-          user_agent: navigator.userAgent,
-        });
-      } catch {}
-    }
-
     carregarConfiguracoes();
-    registrarVisita();
   }, []);
 
   const heroStyle = useMemo(() => {
