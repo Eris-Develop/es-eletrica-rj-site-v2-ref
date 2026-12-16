@@ -59,18 +59,56 @@ const [leadMsg, setLeadMsg] = useState('');
 
   useEffect(() => {
     if (!supabaseReady || !supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      if (data.session) carregarTudo();
-    });
+
+    async function restaurarSessao() {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) {
+        setErro(error.message);
+        return;
+      }
+
+      const currentSession = data.session;
+      if (!currentSession) return;
+
+      if (await confirmarAdmin(currentSession.user.id)) {
+        setSession(currentSession);
+        await carregarTudo();
+      } else {
+        await supabase.auth.signOut();
+      }
+    }
+
+    restaurarSessao();
   }, []);
+
+  async function confirmarAdmin(userId: string) {
+    if (!supabase) return false;
+    const { data, error } = await supabase
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) {
+      setErro(`Não foi possível verificar o acesso administrativo: ${error.message}`);
+      return false;
+    }
+    if (!data) setErro('Este usuário não está autorizado a acessar o painel.');
+    return Boolean(data);
+  }
 
   async function login(e:any) {
     e.preventDefault(); setErro('');
     if (!supabaseReady || !supabase) return setErro('Supabase não configurado.');
     const { data, error } = await supabase.auth.signInWithPassword({ email, password: senha });
     if (error) return setErro(error.message);
-    setSession(data.session); carregarTudo();
+    if (!data.session) return setErro('Não foi possível iniciar a sessão.');
+    if (!(await confirmarAdmin(data.session.user.id))) {
+      await supabase.auth.signOut();
+      return;
+    }
+    setSession(data.session);
+    carregarTudo();
   }
   async function sair(){ await supabase?.auth.signOut(); setSession(null); }
   async function carregarTudo(){ await Promise.all([

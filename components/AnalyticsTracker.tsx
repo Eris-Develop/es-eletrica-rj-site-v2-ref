@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { supabase, supabaseReady } from '@/lib/supabase';
 
 function getVisitorId() {
@@ -14,22 +15,32 @@ function getVisitorId() {
 }
 
 export default function AnalyticsTracker() {
+  const pathname = usePathname();
+
   useEffect(() => {
     async function registrar() {
       if (!supabaseReady || !supabase) return;
 
-      await supabase.from('site_visits').insert({
+      const { error } = await supabase.from('site_visits').insert({
         visitor_id: getVisitorId(),
-        path: window.location.pathname,
+        path: pathname || '/',
         url: window.location.href,
         referrer: document.referrer || '',
         user_agent: navigator.userAgent || '',
         online_until: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
       });
+
+      if (error) console.error('Erro ao registrar visita:', error);
     }
 
-    registrar();
-  }, []);
+    function registrarComConsentimento() {
+      if (localStorage.getItem('lgpd_ok') === 'sim') registrar();
+    }
+
+    registrarComConsentimento();
+    window.addEventListener('lgpd-consent-accepted', registrarComConsentimento);
+    return () => window.removeEventListener('lgpd-consent-accepted', registrarComConsentimento);
+  }, [pathname]);
 
   return null;
 }
