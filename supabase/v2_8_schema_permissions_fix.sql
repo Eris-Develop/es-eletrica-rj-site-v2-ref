@@ -124,6 +124,7 @@ with check (exists (select 1 from public.admin_users where user_id = (select aut
 alter table public.avaliacoes enable row level security;
 drop policy if exists "Cliente envia avaliacao publica" on public.avaliacoes;
 drop policy if exists "Publico le apenas avaliacoes aprovadas" on public.avaliacoes;
+drop policy if exists "Publico le avaliacoes aprovadas" on public.avaliacoes;
 drop policy if exists "Admin gerencia avaliacoes" on public.avaliacoes;
 create policy "Cliente envia avaliacao publica"
 on public.avaliacoes
